@@ -1,0 +1,26 @@
+services:
+  - type: web
+    name: api-django-test
+    runtime: python
+    plan: free
+    buildCommand: "bash build.sh"
+    startCommand: "python -m gunicorn api_django_test.asgi:application -k uvicorn.workers.UvicornWorker"
+    envVars:
+      - key: PYTHON_VERSION
+        value: 3.13.0
+      - key: DEBUG
+        value: "False"
+      - key: ALLOWED_HOSTS
+        value: ".onrender.com,localhost,127.0.0.1"
+      - key: SECRET_KEY
+        generateValue: true
+      - key: DATABASE_URL
+        fromDatabase:
+          name: api-django-test-db
+          property: connectionString
+      - key: CSRF_TRUSTED_ORIGINS
+        value: "https://api-django-test.onrender.com"
+
+databases:
+  - name: api-django-test-db
+    plan: free
